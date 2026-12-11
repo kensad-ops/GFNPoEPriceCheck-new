@@ -18,6 +18,10 @@ Opt("TrayOnEventMode", 1)
 #include <Inet.au3>
 Global $searchString = '"ty":"is","ibi":1,"s":"'
 Global $sUserName = @UserName
+; --- Exiled Exchange 2 / PoE2 settings ---
+Global $sGameTitle = "Path of Exile 2" ; must equal "windowTitle" in EE2 settings (default: Path of Exile 2)
+Global $sTradeAppName = "Exiled Exchange 2"
+Global $sTradeAppRegex = "(?i)exiled.?exchange|awakened" ; matches EE2 or Awakened process / window
 Global $sDirPath = "C:\Users\" & $sUserName & "\Documents\My Games\Path of Exile"
 Global $sIniFile = $sDirPath & "\POEGFNconfig.ini"
 Global $aKoordinaten = 0
@@ -176,9 +180,9 @@ EndFunc
 
 Func AutorunAwakened()
 	If Not FileExists($sIniFile) Or IniRead($sIniFile, "AwakenedPath", "ExePath", "") = "" Then
-		Local $iResponse = MsgBox($MB_YESNO, "Auto Start Awakened POE Trade", "Do you want me to start Awakened PoE Trade automatically when the script is executed?")
+		Local $iResponse = MsgBox($MB_YESNO, "Auto Start " & $sTradeAppName, "Do you want me to start " & $sTradeAppName & " automatically when the script is executed?")
 		If $iResponse = $IDYES Then
-			Local $sFile = FileOpenDialog("Choose Awakened PoE Trade.exe", "C:\Users\" & $sUserName & "\AppData\Local\Programs\Awakened PoE Trade", "Awakened PoE Trade.exe (*.exe)", $FD_FILEMUSTEXIST)
+			Local $sFile = FileOpenDialog("Choose " & $sTradeAppName & ".exe", "C:\Users\" & $sUserName & "\AppData\Local\Programs\" & $sTradeAppName, $sTradeAppName & " (*.exe)", $FD_FILEMUSTEXIST)
 			If @error Then
 				MsgBox($MB_SYSTEMMODAL, "Cancel", "You will be reasked on next script start")
 			Else
@@ -198,23 +202,24 @@ Sleep(200)
 EndFunc
 
 Func awakenedrunning()
-	While True
-		Local $awakenedrunning = "Awakened PoE Trade"
+	; wait up to 15 s (app may still be starting after autorun)
+	Local $hTimer = TimerInit()
+	Do
 		Local $processList = ProcessList()
 		For $i = 1 To $processList[0][0]
-			If StringInStr($processList[$i][0], $awakenedrunning) Then Return
+			If StringRegExp($processList[$i][0], $sTradeAppRegex) Then Return
 		Next
-		MsgBox(0, "Status", "Please start 'Awakened PoE Trade' before running this script")
-		Exit
-	Sleep(100)	
-	Wend
+		Sleep(250)
+	Until TimerDiff($hTimer) > 15000
+	MsgBox(0, "Status", "Please start '" & $sTradeAppName & "' before running this script")
+	Exit
 EndFunc
 
 Func WindowRename()
     Local $hWnd = WinGetHandle("[REGEXPTITLE:(?i)(.*Path of Exile.*GeForce.*)]")
-	If $hWnd <> 0 Then WinSetTitle($hWnd, "", "Path of Exile")
+	If $hWnd <> 0 Then WinSetTitle($hWnd, "", $sGameTitle)
 	Local $hWnd = WinGetHandle("[REGEXPTITLE:(?i)(.*GeForce.*Path of Exile.*)]")
-    If $hWnd <> 0 Then WinSetTitle($hWnd, "", "Path of Exile")
+    If $hWnd <> 0 Then WinSetTitle($hWnd, "", $sGameTitle)
     Sleep(100)
 EndFunc
 
@@ -222,15 +227,15 @@ Func configMaus()
 	$sMausKoordinaten = IniRead($sIniFile, "AwakenedPasteWindow", "Koordinaten", "")
 	If $sMausKoordinaten = 0 Then
 		Opt("GUIOnEventMode", 1)
-		$Form1 = GUICreate("Path of Exile", @DesktopWidth, @DesktopHeight, 0, 0, $WS_POPUP)
+		$Form1 = GUICreate($sGameTitle, @DesktopWidth, @DesktopHeight, 0, 0, $WS_POPUP)
 		GUISetState(@SW_SHOWMAXIMIZED)
 		Sleep(200)
-		MsgBox(0, "Show me where the Awakened PoE Trade Field is", "Now you have to show me where to put the item details in Awakened PoE Trade, unfortunately I can't read that information." & @CRLF & @CRLF & "Click with the left mouse button in the upper left corner on the input field where it says" & @CRLF & @CRLF & "Price Check (Ctrl + V)." & @CRLF & @CRLF & "It starts as soon as you click on ok.")
+		MsgBox(0, "Show me where the " & $sTradeAppName & " Field is", "Now you have to show me where to put the item details in " & $sTradeAppName & ", unfortunately I can't read that information." & @CRLF & @CRLF & "Click with the left mouse button in the upper left corner on the input field where it says" & @CRLF & @CRLF & "Price Check (Ctrl + V)." & @CRLF & @CRLF & "It starts as soon as you click on ok.")
 		WinActivate($Form1)
 		Sleep(50)
 		Send("+{SPACE}")
 		Sleep(500)
-    If WinActive("Awakened PoE Trade") Then
+    If WinActive("[REGEXPTITLE:" & $sTradeAppRegex & "]") Then
         While 1
             If _IsPressed("01") Then
                 ExitLoop
@@ -360,7 +365,7 @@ EndFunc
 	EndFunc
 
 	Func lasty()
-		If Not WinActive("Path of Exile") Then Return
+		If Not WinActive($sGameTitle) Then Return
 		Opt("SendKeyDelay", 0)
 		Send("^{ENTER}")
 		Sleep(5)
@@ -371,7 +376,7 @@ EndFunc
 	EndFunc
 	
 		Func TradeInvite()
-		If Not WinActive("Path of Exile") Then Return
+		If Not WinActive($sGameTitle) Then Return
 		Opt("SendKeyDelay", 0)
 		Send("^{ENTER}")
 		Sleep(5)
@@ -394,7 +399,7 @@ EndFunc
 
 	Func gotoHideout()
 		Opt("SendKeyDelay", 0)
-		If Not WinActive("Path of Exile") Then Return
+		If Not WinActive($sGameTitle) Then Return
 		Send("{ENTER}")
 		Sleep(5)
 		Send("/hideout")
@@ -404,7 +409,7 @@ EndFunc
 
 	Func gotoBoat()
 		Opt("SendKeyDelay", 0)
-		If Not WinActive("Path of Exile") Then Return
+		If Not WinActive($sGameTitle) Then Return
 		Send("{ENTER}")
 		Sleep(5)
 		Send("/boat")
@@ -416,7 +421,7 @@ EndFunc
 
 
 	Func copyItem()
-		If Not WinActive("Path of Exile") Then Return
+		If Not WinActive($sGameTitle) Then Return
 		$savedMousePos = MouseGetPos()
 		Opt("SendKeyDelay", 150)
 		Sleep(50)
