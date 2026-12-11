@@ -1,3 +1,19 @@
+## Path of Exile 2 / Exiled Exchange 2 fork
+
+This fork targets **Path of Exile 2** with **[Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)** instead of Awakened PoE Trade.
+
+Changes vs. upstream:
+- Process check accepts `Exiled Exchange 2` (or Awakened), and waits up to 15 s for it to start
+- Autostart file picker defaults to `%LOCALAPPDATA%\Programs\Exiled Exchange 2`
+- GeForce NOW window is renamed to `Path of Exile 2` (EE2's default `windowTitle`); change `$sGameTitle` at the top of the script if you set a different title in EE2
+- Setup step (clicking the "Price check (Ctrl + V)" field) detects the EE2 overlay
+
+The precompiled `.exe` was removed because it was built from the unmodified upstream source. Run `GFNPoEPriceCheck.au3` with [AutoIt](https://www.autoitscript.com/site/autoit/downloads/), or compile it yourself (right-click → Compile Script).
+
+If you used the script before, reset the config (tray icon → Reset Config) so the autostart path and click position are set again.
+
+---
+
 # ![Awakener's Orb](https://web.poecdn.com/image/Art/2DItems/Currency/TransferOrb.png) Geforce NOW **bridge** for Awakened PoE Trade
 
 ### reddit
